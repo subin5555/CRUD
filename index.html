@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+
+<body>
+    <div class="container mt-5">
+        <h1 class="text-center">Contact App</h1>
+        <div class="card p-3 shadow-lg mt-4">
+            <div class="row">
+                <div class="col-md-5">
+                    <input type="text" placeholder="Enter Name..." id="name" class="form-control">
+                </div>
+                <div class="col-md-5">
+                    <input type="text" placeholder="Enter phone..." id="phone" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <button onclick="addContact()" class="btn btn-success w-100">ADD</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4 p-3 shadow-lg">
+            <h5>Saved Contacts</h5>
+            <table class="table table-bordered text-center">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="contactTable">
+                    
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+<script>
+    function getContact() {
+        return JSON.parse(localStorage.getItem("contacts")) || []
+    }
+    //save conatct
+    function saveContact(contacts) {
+        localStorage.setItem("contacts", JSON.stringify(contacts))
+    }
+    //display contact
+    function displayContact() {
+        let contacts = getContact()
+        let table = document.getElementById("contactTable")
+        table.innerHTML = ""
+        contacts.forEach((user,index) => {
+            table.innerHTML += `
+
+             <tr>
+                        <td>${user.name}</td>
+                        <td>${user.phone}</td>
+                        <td>
+                            <button onclick="editContact(${index})" class="btn btn-warning">EDIT</button>
+                            <button onclick="deleteContact(${index})" class="btn btn-danger">DELETE</button>
+                        </td>
+                    </tr>
+                
+            
+            `
+        })
+    }
+    //add conatct
+    function addContact() {
+        let name = document.getElementById("name").value
+        let phone = document.getElementById("phone").value
+
+        if (name && phone) {
+            let contacts = getContact()
+            contacts.push({ name, phone })
+            saveContact(contacts)
+            displayContact()
+            clearInput()
+        } else {
+            alert("Enter both Name and Phone Number...!")
+        }
+    }
+
+    //edit contact
+    function editContact(index){
+        let contacts=getContact()
+        document.getElementById("name").value=contacts[index].name
+          document.getElementById("phone").value=contacts[index].phone
+
+          //remove old entry
+          contacts.splice(index,1)
+
+          saveContact(contacts)
+          displayContact()
+    }
+    // //delete contact
+    function deleteContact(index){
+        let contacts=getContact()
+        contacts.splice(index,1)
+
+        saveContact(contacts)
+        displayContact()
+    }
+
+    //clear contact
+    function clearInput(){
+    document.getElementById("name").value=""
+     document.getElementById("phone").value=""
+   
+    }
+
+    //get contact
+   displayContact()
+
+</script>
+
+</html>
